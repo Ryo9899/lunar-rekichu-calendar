@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ calendar.year }}年{{ calendar.month }}月 暦注カレンダー</title>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js"></script>
+    <style>
+        :root {
+            --red:       #c00020;
+            --blue:      #0020bb;
+            --green:     #1e6e1e;
+            --header-bg: #2c2c2c;
+            --header-accent: #8b6914;
+            --border:    #c8c0b0;
+            --cell-bg:   #fefefe;
+            --empty-bg:  #f4f2ec;
+            --head-bg:   #f0ece0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Hiragino Sans", "Meiryo", sans-serif;
+            background: #eae6da;
+            min-height: 100vh;
+            color: #222;
+        }
+
+        /* ── ヘッダー ── */
+        header {
+            background: var(--header-bg);
+            padding: 0.55rem 1rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .nav a {
+            color: #e8d8b8;
+            text-decoration: none;
+            padding: 0.3rem 0.9rem;
+            border: 1px solid #7a6030;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transition: background 0.15s;
+        }
+        .nav a:hover { background: rgba(200,160,60,0.22); }
+
+        .nav h1 {
+            color: #f0e8d0;
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+        }
+
+        /* ── メイン ── */
+        main {
+            max-width: 1120px;
+            margin: 1rem auto;
+            padding: 0 0.5rem 2rem;
+        }
+
+        /* ── カレンダーテーブル ── */
+        .calendar {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+            table-layout: fixed;
+        }
+
+        .calendar thead th {
+            padding: 0.45rem 0.2rem;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: var(--head-bg);
+            letter-spacing: 0.05em;
+        }
+        .calendar thead .sun { color: var(--red);  background: #fdf0f0; }
+        .calendar thead .sat { color: var(--blue); background: #f0f0fd; }
+
+        /* ── セル ── */
+        .calendar td.empty {
+            background: var(--empty-bg);
+            border: 1px solid #d8d4ca;
+        }
+
+        .calendar td.day {
+            border: 1px solid var(--border);
+            padding: 5px 5px 4px;
+            vertical-align: top;
+            background: var(--cell-bg);
+            min-height: 96px;
+        }
+        .calendar td.day:hover { background: #fffce8; }
+
+        /* 日付数字 */
+        .day-num {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 3px;
+        }
+        .day.sun   .day-num { color: var(--red); }
+        .day.sat   .day-num { color: var(--blue); }
+        .day.holiday .day-num { color: var(--red); }
+
+        /* 暦注テキスト群 */
+        .ann {
+            font-size: 0.67rem;
+            line-height: 1.65;
+            color: #555;
+        }
+        .ann .lunar      { color: #777; }
+        .ann .rokuyou-eto { color: #333; }
+        .ann .shuku      { color: #888; }
+
+        .ann .sekki {
+            display: inline-block;
+            color: var(--green);
+            font-weight: 700;
+            background: #ecf7ec;
+            border: 1px solid #aed4ae;
+            padding: 0 4px;
+            border-radius: 3px;
+            line-height: 1.5;
+        }
+
+        .ann .holiday-name {
+            color: var(--red);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body hx-boost="true">
+    <header>
+        <div class="nav">
+            <a href="/calendar/{{ prev_year }}/{{ prev_month }}">◀ 前月</a>
+            <h1>{{ calendar.year }}年 {{ calendar.month }}月</h1>
+            <a href="/calendar/{{ next_year }}/{{ next_month }}">次月 ▶</a>
+        </div>
+    </header>
+    <main>
+        <table class="calendar">
+            <thead>
+                <tr>
+                    <th class="sun">日</th>
+                    <th>月</th>
+                    <th>火</th>
+                    <th>水</th>
+                    <th>木</th>
+                    <th>金</th>
+                    <th class="sat">土</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                {% for _i in 0..first_weekday %}<td class="empty"></td>{% endfor %}
+                {% for day in calendar.days %}
+                {% if loop.index0 > 0 && (loop.index0 + first_weekday) % 7 == 0 %}</tr><tr>{% endif %}
+                <td class="day{% if day.weekday.0 == 0 %} sun{% endif %}{% if day.weekday.0 == 6 %} sat{% endif %}{% if day.holiday.is_some() %} holiday{% endif %}">
+                    <span class="day-num">{{ day.date.day }}</span>
+                    <div class="ann">
+                        <div class="lunar">旧{% if day.lunar_date.is_leap %}閏{% endif %}{{ day.lunar_date.month }}/{{ day.lunar_date.day }}</div>
+                        <div class="rokuyou-eto">{{ day.rokuyou }}・{{ day.eto }}</div>
+                        <div class="shuku">{{ day.shuku }}宿</div>
+                        {% if let Some(s) = day.sekki %}<div><span class="sekki">{{ s }}</span></div>{% endif %}
+                        {% if let Some(h) = day.holiday %}<div class="holiday-name">{{ h }}</div>{% endif %}
+                    </div>
+                </td>
+                {% endfor %}
+                {% for _i in 0..trailing_cells %}<td class="empty"></td>{% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>
