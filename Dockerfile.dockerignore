@@ -1,0 +1,9 @@
+# ビルドコンテキストは親ディレクトリ（docker build -f lunar-rekichu-calendar/Dockerfile .）。
+# BuildKitは、Dockerfileと同じ場所にあるこのファイルを読む。パスはコンテキストのルートから書く。
+lunar-rekichu-calendar/target/
+rekichu/target/
+# 個人用のメモ。ビルドに使わないので送らない
+rekichu/data/shuku_memo_private.toml
+# gitの履歴とClaude Codeの設定（個人の設定を含むことがある）。ビルドに使わないので送らない
+**/.git
+**/.claude
