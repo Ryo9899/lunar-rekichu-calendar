@@ -26,18 +26,21 @@ fn lunar_error_to_app(e: LunarCalError) -> AppError {
 impl CalendarReader for RekichuCalendarReader {
     async fn get_month(&self, year_month: YearMonth) -> AppResult<CalendarMonth> {
         let (year, month) = (year_month.year(), year_month.month());
-        let days_range = days_in_month(year, month);
+        // 日付の検証はYearMonthで済んでいるので、ここでのエラーはサーバー側の問題として扱う
+        let internal = |e: rekichu::date::DateError| AppError::InternalError(e.into());
+        let days_range =
+            rekichu::date::days_in_month(year, rekichu::date::Month::new(month).map_err(internal)?);
         let holidays = load_holidays();
         let mut days = Vec::with_capacity(days_range.into());
         for day in 1..=days_range {
+            let date_for_lunar =
+                rekichu::date::Date::from_ymd(year, month, day).map_err(internal)?;
             // 日付・曜日
             let date = GregorianDate { year, month, day };
-            let weekday = Weekday(weekday(year, month, day));
+            let weekday = Weekday(date_for_lunar.weekday().days_from_sunday());
             // 祝日
             let holiday = holidays.get(&(date.year, date.month, date.day)).copied();
             // 旧暦
-            let date_for_lunar = rekichu::date::Date::from_ymd(year, month, day)
-                .map_err(|e| AppError::InternalError(e.into()))?;
             let ld =
                 rekichu::lunar::gregorian_to_lunar(&date_for_lunar).map_err(lunar_error_to_app)?;
             let lunar_date = LunarDate {
@@ -66,34 +69,6 @@ impl CalendarReader for RekichuCalendarReader {
         let cal_month = CalendarMonth { year, month, days };
         Ok(cal_month)
     }
-}
-
-/// 月ごとの総日数算出
-fn days_in_month(year: i32, month: u8) -> u8 {
-    match month {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 => {
-            if is_leap_year(year) {
-                29
-            } else {
-                28
-            }
-        }
-        _ => unreachable!("YearMonthが月を1〜12に限っている"),
-    }
-}
-
-/// 閏年判定
-fn is_leap_year(year: i32) -> bool {
-    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
-}
-
-/// 日曜を基準（0）とした曜日算出
-fn weekday(y: i32, m: u8, d: u8) -> u8 {
-    const T: [i32; 12] = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
-    let y = if m < 3 { y - 1 } else { y };
-    ((y + y / 4 - y / 100 + y / 400 + T[(m - 1) as usize] + d as i32).rem_euclid(7)) as u8
 }
 
 /// 祝日を読み込み
