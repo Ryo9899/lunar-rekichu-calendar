@@ -5,17 +5,16 @@ use axum::{
 };
 use registry::AppRegistry;
 
-use kernel::model::calendar::CalendarMonth;
+use kernel::model::calendar::{CalendarMonth, YearMonth};
 use shared::error::{AppError, AppResult};
 
 #[derive(Template)]
 #[template(path = "calendar.html")]
 struct CalendarTemplate {
     calendar: CalendarMonth,
-    prev_year: i32,
-    prev_month: u8,
-    next_year: i32,
-    next_month: u8,
+    /// 前月・翌月。表示できる範囲の外ならリンクを出さない
+    prev: Option<YearMonth>,
+    next: Option<YearMonth>,
     first_weekday: usize,
     trailing_cells: usize,
 }
@@ -24,16 +23,8 @@ pub async fn show_date_list(
     Path((year, month)): Path<(i32, u8)>,
     State(registry): State<AppRegistry>,
 ) -> AppResult<impl IntoResponse> {
-    let result = registry.calendar_reader().get_month(year, month).await?;
-    // 前月・翌月
-    let (prev_year, prev_month) = match month {
-        1 => (year - 1, 12u8),
-        _ => (year, month - 1),
-    };
-    let (next_year, next_month) = match month {
-        12 => (year + 1, 1u8),
-        _ => (year, month + 1),
-    };
+    let year_month = YearMonth::new(year, month)?;
+    let result = registry.calendar_reader().get_month(year_month).await?;
     // 1日の曜日
     let first_weekday = result
         .days
@@ -46,10 +37,8 @@ pub async fn show_date_list(
 
     let html = CalendarTemplate {
         calendar: result,
-        prev_year,
-        prev_month,
-        next_year,
-        next_month,
+        prev: year_month.prev(),
+        next: year_month.next(),
         first_weekday,
         trailing_cells,
     }

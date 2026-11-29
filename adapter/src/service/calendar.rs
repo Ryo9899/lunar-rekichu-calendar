@@ -1,6 +1,8 @@
 use async_trait::async_trait;
 use derive_new::new;
-use kernel::model::calendar::{CalendarMonth, GregorianDate, LunarDate, RekichuDate, Weekday};
+use kernel::model::calendar::{
+    CalendarMonth, GregorianDate, LunarDate, RekichuDate, Weekday, YearMonth,
+};
 use kernel::service::calendar::CalendarReader;
 use rekichu;
 use shared::error::{AppError, AppResult};
@@ -11,7 +13,8 @@ pub struct RekichuCalendarReader;
 
 #[async_trait]
 impl CalendarReader for RekichuCalendarReader {
-    async fn get_month(&self, year: i32, month: u8) -> AppResult<CalendarMonth> {
+    async fn get_month(&self, year_month: YearMonth) -> AppResult<CalendarMonth> {
+        let (year, month) = (year_month.year(), year_month.month());
         let days_range = days_in_month(year, month);
         let holidays = load_holidays();
         let mut days = Vec::with_capacity(days_range.into());
