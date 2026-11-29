@@ -35,6 +35,9 @@ anyhow = "1.0.102"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
 derive-new = "0.7.0"
+tracing = "0.1.44"
+tracing-subscriber = "0.3.23"
+tower = { version = "0.5.3", features = ["util"] }
 
 [dependencies]
 api.workspace = true
@@ -48,3 +51,5 @@ axum.workspace = true
 strum.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
