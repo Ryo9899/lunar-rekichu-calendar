@@ -145,9 +145,18 @@
 <body hx-boost="true">
     <header>
         <div class="nav">
-            <a href="/calendar/{{ prev_year }}/{{ prev_month }}">◀ 前月</a>
+            {# 表示できる範囲の端では、リンクの代わりに空の要素を置いて見出しの位置を保つ #}
+            {% if let Some(p) = prev %}
+            <a href="/calendar/{{ p.year() }}/{{ p.month() }}">◀ 前月</a>
+            {% else %}
+            <span></span>
+            {% endif %}
             <h1>{{ calendar.year }}年 {{ calendar.month }}月</h1>
-            <a href="/calendar/{{ next_year }}/{{ next_month }}">次月 ▶</a>
+            {% if let Some(n) = next %}
+            <a href="/calendar/{{ n.year() }}/{{ n.month() }}">次月 ▶</a>
+            {% else %}
+            <span></span>
+            {% endif %}
         </div>
     </header>
     <main>

@@ -1,24 +1,21 @@
 use anyhow::Result;
-use api::route;
-use axum::Router;
 use registry::AppRegistry;
 use std::net::{Ipv4Addr, SocketAddr};
 use tokio::net::TcpListener;
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // Dockerのログなど端末でない出力先には、色の制御文字を出さない
+    let is_terminal = std::io::IsTerminal::is_terminal(&std::io::stdout());
+    tracing_subscriber::fmt().with_ansi(is_terminal).init();
     bootstrap().await
 }
 
 async fn bootstrap() -> Result<()> {
-    let registry = AppRegistry::new();
-    let app = Router::new()
-        .merge(route::health::build_health_check_routers())
-        .merge(route::calendar::build_calendar_routers())
-        .with_state(registry);
-    let addr = SocketAddr::new("0.0.0.0".parse::<Ipv4Addr>()?.into(), 8080);
+    let app = api::build_app(AppRegistry::new());
+    let addr = SocketAddr::new(Ipv4Addr::UNSPECIFIED.into(), 8080);
     let listener = TcpListener::bind(&addr).await?;
-    println!("connected: {addr:?}",);
+    tracing::info!(%addr, "待ち受けを開始しました");
     axum::serve(listener, app).await?;
 
     Ok(())

@@ -13,3 +13,7 @@ shared.workspace = true
 registry.workspace = true
 askama.workspace = true
 askama_web.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+tower.workspace = true
