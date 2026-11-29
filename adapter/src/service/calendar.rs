@@ -27,10 +27,10 @@ impl CalendarReader for RekichuCalendarReader {
             let ld = rekichu::lunar::gregorian_to_lunar(&date_for_lunar)
                 .map_err(|e| AppError::InternalError(e.into()))?;
             let lunar_date = LunarDate {
-                year: ld.year,
-                month: ld.month.into(),
-                is_leap: ld.is_leap,
-                day: ld.day,
+                year: ld.year(),
+                month: ld.month().into(),
+                is_leap: ld.is_leap(),
+                day: ld.day(),
             };
             // 暦注
             let ann = rekichu::annotations::annotate(&date_for_lunar)
