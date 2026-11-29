@@ -12,10 +12,11 @@ pub struct YearMonth {
 impl YearMonth {
     /// 表示できる年。
     ///
-    /// 下限: 曜日と月の日数をグレゴリオ暦で計算しているので、改暦（1582-10-15）の翌年から。
-    /// 上限: URLの年を4桁に収める。前月・翌月の計算もこの範囲ならあふれない。
-    /// 旧暦の計算の範囲（DE440）はこれより狭く、外れた年はサービスが`NotFound`を返す。
-    pub const YEARS: RangeInclusive<i32> = 1583..=9999;
+    /// 下限: グレゴリオ暦の期間だけを表示する方針なので、改暦（1582-10-15）の翌年から。
+    /// 上限: rekichuが旧暦を計算できる最後の年（DE440の範囲。2649年の旧暦には2650年の冬至が要り、
+    /// そこが範囲外になる）。範囲の端で前月・翌月のリンクを止め、404のページへ誘導しないため。
+    /// rekichuの範囲が変わったときは、HTTPのテスト（2648年12月と2649年1月）が気づかせる。
+    pub const YEARS: RangeInclusive<i32> = 1583..=2648;
 
     /// 年月を検証して作る。
     ///
@@ -141,14 +142,14 @@ mod tests {
 
     #[test]
     fn new_rejects_year_out_of_range() {
-        for year in [i32::MIN, 1582, 10000, i32::MAX] {
+        for year in [i32::MIN, 1582, 2649, i32::MAX] {
             assert!(matches!(
                 YearMonth::new(year, 1),
                 Err(AppError::BadRequest(_))
             ));
         }
         assert!(YearMonth::new(1583, 1).is_ok());
-        assert!(YearMonth::new(9999, 12).is_ok());
+        assert!(YearMonth::new(2648, 12).is_ok());
     }
 
     #[test]
@@ -163,6 +164,6 @@ mod tests {
     #[test]
     fn prev_and_next_stop_at_range_edges() {
         assert_eq!(ym(1583, 1).prev(), None);
-        assert_eq!(ym(9999, 12).next(), None);
+        assert_eq!(ym(2648, 12).next(), None);
     }
 }

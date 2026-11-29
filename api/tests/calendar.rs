@@ -55,6 +55,7 @@ async fn invalid_path_is_bad_request() {
         "/calendar/2025/0",
         "/calendar/2025/13",
         "/calendar/1582/10",
+        "/calendar/2649/1",
         "/calendar/10000/1",
         "/calendar/2147483647/12",
         "/calendar/-2147483648/1",
@@ -64,10 +65,35 @@ async fn invalid_path_is_bad_request() {
     }
 }
 
-/// URLの形は正しいが、旧暦を計算できる範囲（DE440）の外なら404
+/// 表示できる範囲の端（1583年1月と2648年12月）は表示でき、その外へのリンクは出さない。
+/// 2648年12月が表示できなくなったら、rekichuの計算範囲が変わったので`YearMonth::YEARS`を見直す
 #[tokio::test]
-async fn year_outside_ephemeris_is_not_found() {
-    for uri in ["/calendar/2700/1", "/calendar/9999/12"] {
-        assert_eq!(get(uri).await.0, StatusCode::NOT_FOUND, "{uri}");
-    }
+async fn range_edges_show_without_outer_links() {
+    let (status, body) = get("/calendar/1583/1").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(!body.contains("前月"));
+    assert!(body.contains(r#"href="/calendar/1583/2""#));
+
+    let (status, body) = get("/calendar/2648/12").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(!body.contains("次月"));
+    assert!(body.contains(r#"href="/calendar/2648/11""#));
+}
+
+/// 1日の曜日の列。空白を除いた本文で、1日のセルに付く曜日のクラスを見る
+#[tokio::test]
+async fn first_day_is_in_its_weekday_column() {
+    let first_day_cell = |body: &str| {
+        let compact: String = body.split_whitespace().collect();
+        let end = compact
+            .find(r#"<spanclass="day-num">1</span>"#)
+            .expect("1日のセルがある");
+        let start = compact[..end].rfind("<td").expect("1日のセルの開始タグ");
+        compact[start..end].to_string()
+    };
+    // 2026-11-01は日曜日、1600-01-01（グレゴリオ暦）は土曜日、2026-12-01は火曜日
+    assert!(first_day_cell(&get("/calendar/2026/11").await.1).contains("sun"));
+    assert!(first_day_cell(&get("/calendar/1600/1").await.1).contains("sat"));
+    let tuesday = first_day_cell(&get("/calendar/2026/12").await.1);
+    assert!(!tuesday.contains("sun") && !tuesday.contains("sat"));
 }
