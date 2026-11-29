@@ -55,10 +55,10 @@ impl CalendarReader for RekichuCalendarReader {
                 date,
                 lunar_date,
                 weekday,
-                sekki: ann.sekki,
-                rokuyou: ann.rokuyou,
-                eto: ann.eto,
-                shuku: ann.shuku,
+                sekki: ann.sekki.map(|s| s.name()),
+                rokuyou: ann.rokuyou.name(),
+                eto: ann.eto.name(),
+                shuku: ann.shuku.name(),
                 holiday,
             };
             days.push(rekichu_date);
@@ -120,7 +120,7 @@ fn load_holidays() -> HashMap<(i32, u8, u8), &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rekichu::{calc::NotConverged, de440::OutOfRangeError};
+    use rekichu::lunar::OutOfRangeError;
 
     #[test]
     fn out_of_range_becomes_not_found() {
@@ -134,7 +134,7 @@ mod tests {
 
     #[test]
     fn other_errors_become_internal_error() {
-        let e = LunarCalError::NotConverged(NotConverged { jde: 0.0 });
+        let e = LunarCalError::NotConverged { jde: 0.0 };
         assert!(matches!(lunar_error_to_app(e), AppError::InternalError(_)));
     }
 }

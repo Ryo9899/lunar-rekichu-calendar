@@ -525,7 +525,6 @@ name = "kernel"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "rekichu",
  "serde",
  "serde_json",
  "shared",
