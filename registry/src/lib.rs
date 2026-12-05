@@ -1,3 +1,5 @@
+//! kernelのトレイトとadapterの実装を結び付け、アプリ全体で共有する。
+
 use adapter::service::calendar::RekichuCalendarReader;
 use kernel::service::calendar::CalendarReader;
 use std::sync::Arc;

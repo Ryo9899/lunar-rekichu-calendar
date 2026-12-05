@@ -1,3 +1,5 @@
+//! カレンダーの表示に使う型（年月・日付・曜日など）。
+
 use serde::Serialize;
 use shared::error::{AppError, AppResult};
 use std::ops::RangeInclusive;

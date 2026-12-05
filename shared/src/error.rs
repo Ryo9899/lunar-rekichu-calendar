@@ -1,3 +1,5 @@
+//! アプリのエラーと、HTTPのステータスコードへの変換。
+
 use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},

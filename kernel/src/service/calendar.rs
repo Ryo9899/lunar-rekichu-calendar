@@ -1,3 +1,5 @@
+//! 1か月分のカレンダーを取るトレイト。
+
 use async_trait::async_trait;
 use shared::error::AppResult;
 

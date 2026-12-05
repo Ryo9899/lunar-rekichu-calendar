@@ -1,3 +1,5 @@
+//! 1か月分のカレンダーのページ。
+
 use askama::Template;
 use axum::{
     extract::{Path, State},

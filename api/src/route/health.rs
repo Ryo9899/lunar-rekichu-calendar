@@ -1,3 +1,5 @@
+//! `/health`のルーティング。
+
 use crate::handler::health::health_check;
 use axum::{Router, routing::get};
 use registry::AppRegistry;
