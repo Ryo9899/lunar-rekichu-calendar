@@ -26,15 +26,14 @@ JPL DE440 天体暦を用いて旧暦を精密に算出し、旧暦・六曜・�
 
 ## セットアップ
 
-```bash
-# DE440 バイナリ生成（初回のみ）
-cd ../rekichu
-cargo run -p convert-de440 --release
-cd ../lunar-rekichu-calendar
+[rekichu](https://github.com/Ryo9899/rekichu)を、このリポジトリと同じディレクトリにcloneしておきます（`Cargo.toml`が`../rekichu`を参照しているため）。
 
-# 起動
+```bash
+# 起動（初回のビルドで、rekichuがDE440のデータ（約46MB）をダウンロードして埋め込みます）
 cargo run --bin app
 ```
+
+オフラインでビルドするときは、DE440のデータを置いたディレクトリを環境変数`REKICHU_DATA_DIR`に指定してください（詳しくはrekichuのREADME）。
 
 ### Docker
 
@@ -79,10 +78,14 @@ Displays a monthly calendar with lunar dates, rokuyou, eto, shuku, solar terms, 
 
 ## Quick Start
 
+Clone [rekichu](https://github.com/Ryo9899/rekichu) next to this repository (`Cargo.toml` refers to `../rekichu`).
+
 ```bash
-cd ../rekichu && cargo run -p convert-de440 --release
-cd ../lunar-rekichu-calendar && cargo run --bin app
+# On the first build, rekichu downloads and embeds the DE440 data (~46 MB)
+cargo run --bin app
 ```
+
+For offline builds, set `REKICHU_DATA_DIR` to a directory containing the DE440 data (see the rekichu README).
 
 ### Docker
 
