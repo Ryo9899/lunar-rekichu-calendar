@@ -24,12 +24,12 @@ impl YearMonth {
     pub fn new(year: i32, month: u8) -> AppResult<Self> {
         if !(1..=12).contains(&month) {
             return Err(AppError::BadRequest(format!(
-                "月は1〜12で指定してください: {month}"
+                "月は1〜12の範囲で指定してください: {month}"
             )));
         }
         if !Self::YEARS.contains(&year) {
             return Err(AppError::BadRequest(format!(
-                "年は{}〜{}で指定してください: {year}",
+                "年は{}〜{}の範囲で指定してください: {year}",
                 Self::YEARS.start(),
                 Self::YEARS.end()
             )));
