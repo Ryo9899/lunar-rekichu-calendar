@@ -1,3 +1,5 @@
+//! HTTPの層。ルーティングとハンドラー。
+
 pub mod handler;
 pub mod route;
 

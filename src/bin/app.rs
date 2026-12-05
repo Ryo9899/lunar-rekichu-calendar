@@ -1,3 +1,5 @@
+//! Webアプリの起動。ルーターを組み立てて待ち受け、SIGTERMかCtrl+Cで処理中のリクエストを終えてから止まる。
+
 use anyhow::Result;
 use registry::AppRegistry;
 use std::net::{Ipv4Addr, SocketAddr};

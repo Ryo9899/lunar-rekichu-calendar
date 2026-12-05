@@ -2,13 +2,13 @@
 
 **Japanese** | [English](#english)
 
-旧暦・暦注付きカレンダー Web アプリ（Rust / Axum / HTMX）
+旧暦・暦注付きカレンダーWebアプリ（Rust / Axum / HTMX）
 
 ---
 
 ## 概要
 
-JPL DE440 天体暦を用いて旧暦を精密に算出し、旧暦・六曜・干支・宿・節気・祝日を月カレンダーとして表示する Web アプリです。
+JPL DE440天体暦を用いて旧暦を精密に算出し、旧暦・六曜・干支・宿・節気・祝日を月カレンダーとして表示するWebアプリです。
 データベース不使用。すべての計算を [`rekichu`](https://github.com/Ryo9899/rekichu) クレートがリアルタイムに行います。
 
 ---
@@ -17,9 +17,9 @@ JPL DE440 天体暦を用いて旧暦を精密に算出し、旧暦・六曜・�
 
 | 役割 | 技術 |
 |------|------|
-| Web フレームワーク | [Axum](https://github.com/tokio-rs/axum) |
+| Webフレームワーク | [Axum](https://github.com/tokio-rs/axum) |
 | テンプレートエンジン | [Askama](https://github.com/djc/askama) |
-| フロントエンド | [HTMX](https://htmx.org)・カスタム CSS |
+| フロントエンド | [HTMX](https://htmx.org)・カスタムCSS |
 | 旧暦算出 | [rekichu](https://github.com/Ryo9899/rekichu) |
 
 ---

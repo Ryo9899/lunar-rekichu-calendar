@@ -1,3 +1,5 @@
+//! rekichuで旧暦と暦注を計算し、祝日のCSVと合わせて1か月分のカレンダーを作る。
+
 use async_trait::async_trait;
 use derive_new::new;
 use kernel::model::calendar::{

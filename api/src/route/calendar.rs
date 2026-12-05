@@ -1,3 +1,5 @@
+//! `/calendar/{year}/{month}`のルーティング。
+
 use crate::handler::calendar::show_date_list;
 use axum::{Router, routing::get};
 use registry::AppRegistry;

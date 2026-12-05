@@ -1,3 +1,5 @@
+//! ヘルスチェック。
+
 use axum::http::StatusCode;
 
 /// ヘルスチェック
