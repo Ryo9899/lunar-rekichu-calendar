@@ -12,15 +12,15 @@ async fn get(uri: &str) -> (StatusCode, String) {
     let app = api::build_app(AppRegistry::new());
     let request = Request::get(uri)
         .body(Body::empty())
-        .expect("URIは固定の文字列");
+        .expect("URIは固定の文字列です");
     let response = app
         .oneshot(request)
         .await
-        .expect("Routerのエラー型はInfallible");
+        .expect("Routerのエラー型はInfallibleです");
     let status = response.status();
     let bytes = to_bytes(response.into_body(), usize::MAX)
         .await
-        .expect("本文はメモリ上にある");
+        .expect("本文はメモリ上にあります");
     (status, String::from_utf8_lossy(&bytes).into_owned())
 }
 
@@ -34,7 +34,7 @@ async fn health_is_ok() {
 async fn shows_month_with_leap_month() {
     let (status, body) = get("/calendar/2025/7").await;
     assert_eq!(status, StatusCode::OK);
-    assert!(body.contains("閏6/1"), "閏6/1が表示されていない");
+    assert!(body.contains("閏6/1"), "閏6/1が表示されていません");
     assert!(body.contains(r#"href="/calendar/2025/6""#));
     assert!(body.contains(r#"href="/calendar/2025/8""#));
 }
@@ -87,8 +87,10 @@ async fn first_day_is_in_its_weekday_column() {
         let compact: String = body.split_whitespace().collect();
         let end = compact
             .find(r#"<spanclass="day-num">1</span>"#)
-            .expect("1日のセルがある");
-        let start = compact[..end].rfind("<td").expect("1日のセルの開始タグ");
+            .expect("1日のセルがありません");
+        let start = compact[..end]
+            .rfind("<td")
+            .expect("1日のセルの開始タグがありません");
         compact[start..end].to_string()
     };
     // 2026-11-01は日曜日、1600-01-01（グレゴリオ暦）は土曜日、2026-12-01は火曜日
