@@ -16,13 +16,12 @@ pub enum AppError {
 
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
-        use AppError::*;
         match self {
-            NotFound => StatusCode::NOT_FOUND.into_response(),
+            AppError::NotFound => StatusCode::NOT_FOUND.into_response(),
             // 利用者が入力を直せるように、理由を本文で返す
-            BadRequest(message) => (StatusCode::BAD_REQUEST, message).into_response(),
+            AppError::BadRequest(message) => (StatusCode::BAD_REQUEST, message).into_response(),
             // 原因は利用者に見せずにログへ残す（内部の情報を外に出さないため）
-            InternalError(e) => {
+            AppError::InternalError(e) => {
                 tracing::error!(error = ?e, "リクエストの処理に失敗しました");
                 StatusCode::INTERNAL_SERVER_ERROR.into_response()
             }
