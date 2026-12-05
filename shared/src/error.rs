@@ -6,11 +6,11 @@ use thiserror::Error;
 
 #[derive(Error, Debug)]
 pub enum AppError {
-    #[error("Not found.")]
+    #[error("見つかりません")]
     NotFound,
     #[error("{0}")]
     BadRequest(String),
-    #[error("Error occured.")]
+    #[error("処理中にエラーが発生しました")]
     InternalError(anyhow::Error),
 }
 
