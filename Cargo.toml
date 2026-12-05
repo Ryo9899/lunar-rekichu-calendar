@@ -23,7 +23,7 @@ api = { path = "./api" }
 kernel = { path = "./kernel" }
 shared = { path = "./shared" }
 registry = { path = "./registry" }
-rekichu = {path = "../rekichu"}
+rekichu = { path = "../rekichu" }
 async-trait = "0.1.89"
 axum = "0.8.9"
 thiserror = "2.0.18"
